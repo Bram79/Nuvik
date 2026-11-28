@@ -34,13 +34,25 @@ class PlateController extends Controller
             return redirect($result['url']);
         }
 
-        $redirect = redirect()->route('home')->with('plate_error', self::MESSAGES[$result['status']]);
-
-        // for a car we have no numbers for, the home page still offers the vehicle report (make, model and year only)
+        // a car we have no numbers for gets its own page with the vehicle report (make, model, year and price only, never the plate)
         if ($result['status'] === 'unknown_model' && $result['brand'] !== '' && $result['model'] !== '') {
-            $redirect->with('plate_unknown_car', Arr::only($result, ['brand', 'model', 'year', 'price']));
+            return redirect()->route('plate.no_stats')
+                ->with('plate_error', self::MESSAGES['unknown_model'])
+                ->with('plate_unknown_car', Arr::only($result, ['brand', 'model', 'year', 'price']));
         }
 
-        return $redirect;
+        return redirect()->route('home')->with('plate_error', self::MESSAGES[$result['status']]);
+    }
+
+    /** The page after a plate search for a car we have no numbers for. The data lives in the session for this one visit. */
+    public function noStats()
+    {
+        $car = session('plate_unknown_car');
+
+        if (! is_array($car)) {
+            return redirect()->route('home');
+        }
+
+        return view('pages.plate-no-stats', ['car' => $car]);
     }
 }

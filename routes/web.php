@@ -17,6 +17,7 @@ $reserved = 'admin|filament|livewire(-[a-z0-9]+)?|up|storage|build|sitemap\.xml|
 
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::post('/kenteken', [PlateController::class, 'lookup'])->name('plate');
+Route::get('/kenteken/geen-cijfers', [PlateController::class, 'noStats'])->name('plate.no_stats');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/apk-herinnering', [ApkReminderController::class, 'show'])->name('apk');
 Route::post('/apk-herinnering', [ApkReminderController::class, 'store'])->name('apk.store');
