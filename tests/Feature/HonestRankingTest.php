@@ -128,7 +128,7 @@ it('does not punish an old car for being old: the same rate in other years gives
 
 it('explains on the ranking page what 100 means and why new cars are missing', function () {
     $this->get('/ranglijst/alles')->assertOk()
-        ->assertSee('100 = gemiddeld', false)
+        ->assertSee('streepje (100%)', false)
         ->assertSee('bouwjaar 2022', false)
         ->assertSee('nog geen APK', false);
 });

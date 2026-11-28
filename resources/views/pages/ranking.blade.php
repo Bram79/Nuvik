@@ -4,7 +4,6 @@
         default => "Auto's met de minste APK-gebreken: ranglijst per generatie",
     };
     $count = count($rows);
-    $maxIndex = max(1, $count ? max(array_column($rows, 'index')) : 1);
     $lastYear = \App\Site\RankingService::lastInspectedYear();
     $firstYear = \App\Site\RankingService::firstRankedYear();
     $intro = match ($scope) {
@@ -43,13 +42,18 @@
         </div>
     @else
         <div class="mt-3 max-w-2xl space-y-1 text-sm text-ink-soft">
-            <p><strong>Score: 100 = gemiddeld.</strong> We vergelijken elke generatie met het gemiddelde van alle auto's op deze site van dezelfde bouwjaren en brandstof. Een score van 80 is dus 20% beter dan gemiddeld, 120 is 20% slechter. Zo hoeft een oudere auto niet te boeten voor zijn leeftijd. Lager is beter; de balk toont de score ten opzichte van de hoogste in deze lijst.</p>
+            <p>We vergelijken elke generatie met het gemiddelde van alle auto's op deze site met dezelfde bouwjaren en brandstof, zodat een oudere auto niet hoeft te boeten voor zijn leeftijd. Een balk die stopt vóór het streepje (100%) heeft minder gebreken dan gemiddeld. Wat boven 100% uitkomt, is gearceerd.</p>
             <p>De score zegt niets over kilometers, onderhoud of gebruik (bijvoorbeeld als bedrijfswagen). Zie het als een indicatie, niet als een oordeel over de auto.</p>
             <p>Alleen auto's van bouwjaar {{ $firstYear }} tot en met bouwjaar {{ $lastYear }} tellen mee: nieuwere auto's hebben nog geen APK gehad en lijken daardoor onterecht foutloos, en van veel oudere auto's blijven vooral de best onderhouden exemplaren over. Alleen generaties met minstens {{ number_format(config('site.min_ranking_sample'), 0, ',', '.') }} auto's doen mee.</p>
         </div>
 
         @foreach ([['De minste gebreken', 'minste', $best], ['De meeste gebreken', 'meeste', $worst]] as [$heading, $id, $list])
             @if ($list !== [] && ($id === 'minste' || $count > count($best)))
+                @php
+                    // One scale per list: up to 100%, or up to the highest score when that is higher (the list with the most defects)
+                    $scale = max(100, max(array_column($list, 'index')));
+                    $tick = round(100 / $scale * 100, 2);
+                @endphp
                 <section class="mt-8" aria-labelledby="{{ $id }}">
                     <h2 id="{{ $id }}" class="text-xl font-semibold">{{ $heading }}</h2>
                     <div class="mt-3 overflow-x-auto">
@@ -60,7 +64,7 @@
                                     <th scope="col" class="py-2 pr-2">#</th>
                                     <th scope="col" class="py-2 pr-4">Auto</th>
                                     <th scope="col" class="hidden py-2 pr-4 sm:table-cell">Bouwjaren</th>
-                                    <th scope="col" class="py-2 pr-4 text-right">Score (100 = gemiddeld)</th>
+                                    <th scope="col" class="py-2 pr-4">Gebreken t.o.v. gemiddeld</th>
                                     <th scope="col" class="py-2 text-right">Auto's</th>
                                 </tr>
                             </thead>
@@ -76,10 +80,20 @@
                                             <span class="block text-xs text-ink-soft sm:hidden">{{ $row['years'] }}</span>
                                         </td>
                                         <td class="hidden py-3 pr-4 text-ink-soft sm:table-cell">{{ $row['years'] }}</td>
-                                        <td class="min-w-28 py-3 pr-4 text-right">
-                                            <span class="font-semibold tabular-nums" data-count="{{ $row['index'] }}">{{ number_format($row['index'], 0, ',', '.') }}</span>
-                                            <span class="block text-xs text-ink-soft">{{ round(abs($row['index'] - 100)) === 0.0 ? 'gemiddeld' : round(abs($row['index'] - 100)).'% '.($row['index'] < 100 ? 'beter' : 'slechter') }}</span>
-                                            <span class="score-track mt-1 block" aria-hidden="true"><span class="bar score-fill {{ $id === 'minste' ? 'score-fill-best' : '' }}" style="--w: {{ round($row['index'] / $maxIndex * 100) }}%"></span></span>
+                                        <td class="min-w-48 py-3 pr-4">
+                                            {{-- The bar runs to the score; the line marks 100% (average); above 100% it is hatched --}}
+                                            <span class="score-bar block" aria-hidden="true">
+                                                <span class="score-line"></span>
+                                                <span class="bar rank-fill" style="--w: {{ round(min($row['index'], 100) / $scale * 100, 2) }}%"></span>
+                                                @if ($row['index'] > 100)
+                                                    <span class="score-over" style="left: {{ $tick }}%; width: {{ round(($row['index'] - 100) / $scale * 100, 2) }}%"></span>
+                                                @endif
+                                                <span class="score-tick" style="left: {{ $tick }}%"></span>
+                                            </span>
+                                            <span class="relative mt-1 block h-4 text-xs font-semibold tabular-nums">
+                                                <span class="absolute left-0"><span data-count="{{ $row['index'] }}">{{ number_format($row['index'], 0, ',', '.') }}%</span><span class="sr-only"> van het gemiddelde</span></span>
+                                                <span class="absolute {{ $scale > 100 ? '-translate-x-1/2' : '-translate-x-full' }} text-ink-soft" style="left: {{ $tick }}%" aria-hidden="true">100%</span>
+                                            </span>
                                         </td>
                                         <td class="py-3 text-right tabular-nums text-ink-soft">{{ number_format($row['total'], 0, ',', '.') }}</td>
                                     </tr>
