@@ -82,7 +82,7 @@
                                         <td class="hidden py-3 pr-4 text-ink-soft sm:table-cell">{{ $row['years'] }}</td>
                                         <td class="min-w-48 py-3 pr-4">
                                             {{-- The bar runs to the score; the line marks 100% (average); above 100% it is hatched --}}
-                                            <span class="score-bar block" aria-hidden="true">
+                                            <span class="score-bar bar-wrap block" aria-hidden="true">
                                                 <span class="score-line"></span>
                                                 <span class="bar rank-fill" style="--w: {{ round(min($row['index'], 100) / $scale * 100, 2) }}%"></span>
                                                 @if ($row['index'] > 100)
