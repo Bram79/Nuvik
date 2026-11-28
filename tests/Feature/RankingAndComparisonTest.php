@@ -56,16 +56,11 @@ it('leaves out generations with too few cars', function () {
     expect(count(app(RankingService::class)->scores()))->toBeLessThan($before);
 });
 
-it('filters a ranking on brand, fuel and build year', function () {
+it('filters a ranking on brand', function () {
     $service = app(RankingService::class);
     $audi = Brand::where('slug', 'audi')->first();
 
     expect(collect($service->scores($audi->id))->pluck('brand')->unique()->all())->toBe(['Audi']);
-    expect($service->fuels())->toHaveKey('benzine');
-    expect($service->years())->not->toBeEmpty();
-
-    $year = $service->years()[0];
-    expect($service->scores(null, 'Benzine', $year))->not->toBe($service->scores());
 });
 
 it('shows ranking pages with a unique title, and noindex when the list is short', function () {
@@ -76,8 +71,6 @@ it('shows ranking pages with a unique title, and noindex when the list is short'
     // Kia only has the Picanto: fewer than 5 rows is too short to be worth a place in Google
     $this->get('/ranglijst/merk/kia')->assertOk()->assertSee('Minste APK-gebreken bij Kia')->assertSee('noindex,follow', false);
 
-    $this->get('/ranglijst/brandstof/benzine')->assertOk()->assertSee('minste APK-gebreken');
-    $this->get('/ranglijst/bouwjaar/'.app(RankingService::class)->years()[0])->assertOk()->assertSee('minste APK-gebreken');
 });
 
 it('gives 404 for rankings that do not exist', function () {

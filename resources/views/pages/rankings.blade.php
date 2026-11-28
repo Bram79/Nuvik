@@ -1,6 +1,6 @@
 <x-layouts.app
     :title="'Ranglijsten: welke auto\'s hebben de minste APK-gebreken? | '.config('site.name')"
-    description="Ranglijsten van auto's met de minste en de meeste APK-gebreken, per merk, brandstof en bouwjaar. Gebaseerd op RDW-cijfers."
+    description="Ranglijsten van auto's met de minste en de meeste APK-gebreken, van alle auto's en per merk. Gebaseerd op RDW-cijfers."
     :canonical="route('rankings')">
 
     <x-breadcrumbs :items="[['Home', route('home')], ['Ranglijsten', route('rankings')]]" />
@@ -10,5 +10,5 @@
 
     <p class="mt-6"><a href="{{ route('ranking', ['alles']) }}" class="btn">Alle auto's bij elkaar</a></p>
 
-    @include('partials.ranking-links', ['brands' => $brands, 'fuels' => $fuels, 'years' => $years])
+    @include('partials.ranking-links', ['brands' => $brands])
 </x-layouts.app>

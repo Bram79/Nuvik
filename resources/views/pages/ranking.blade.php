@@ -1,8 +1,6 @@
 @php
     $title = match ($scope) {
         'merk' => "Minste APK-gebreken bij {$label}: ranglijst per generatie",
-        'brandstof' => ucfirst(\App\Site\Seo::fuelCars($fuel)).' met de minste APK-gebreken: ranglijst',
-        'bouwjaar' => "Occasions {$label} met de minste APK-gebreken",
         default => "Auto's met de minste APK-gebreken: ranglijst per generatie",
     };
     $count = count($rows);
@@ -11,8 +9,6 @@
     $firstYear = \App\Site\RankingService::firstRankedYear();
     $intro = match ($scope) {
         'merk' => "Hoe scoren de {$label}-generaties bij de APK? Deze lijst rangschikt ze op hun APK-gebreken, vergeleken met andere auto's van dezelfde bouwjaren.",
-        'brandstof' => 'Welke '.\App\Site\Seo::fuelCars($fuel).' hebben bij de APK het minst vaak gebreken? Dit zijn de generaties met de minste en de meeste gebreken.',
-        'bouwjaar' => "Kijk je naar een occasion {$label}? Dit zijn de generaties met de minste en de meeste APK-gebreken in dat bouwjaar.",
         default => "De generaties met de minste en de meeste APK-gebreken, van alle auto's op deze site.",
     };
 @endphp
@@ -73,13 +69,13 @@
                                     <tr class="border-b border-brand-100 transition hover:bg-brand-50">
                                         <td class="py-3 pr-2 text-ink-soft">{{ $id === 'minste' ? $i + 1 : $count - $i }}</td>
                                         <td class="py-3 pr-4">
-                                            <a class="font-medium text-brand-700 underline underline-offset-2 hover:text-brand-900" href="{{ $year ? route('year', [$row['brand_slug'], $row['model_slug'], $row['generation_slug'], $year]) : route('generation', [$row['brand_slug'], $row['model_slug'], $row['generation_slug']]) }}">
+                                            <a class="font-medium text-brand-700 underline underline-offset-2 hover:text-brand-900" href="{{ route('generation', [$row['brand_slug'], $row['model_slug'], $row['generation_slug']]) }}">
                                                 {{ $row['brand'] }} {{ $row['model'] }} {{ $row['code'] === \App\Site\Seo::ALL_YEARS ? '' : $row['code'] }}
                                             </a>
                                             @if ($id === 'minste' && $i === 0)<span class="badge-best ml-2 align-middle">Beste score</span>@endif
-                                            <span class="block text-xs text-ink-soft sm:hidden">{{ $year ?? $row['years'] }}</span>
+                                            <span class="block text-xs text-ink-soft sm:hidden">{{ $row['years'] }}</span>
                                         </td>
-                                        <td class="hidden py-3 pr-4 text-ink-soft sm:table-cell">{{ $year ?? $row['years'] }}</td>
+                                        <td class="hidden py-3 pr-4 text-ink-soft sm:table-cell">{{ $row['years'] }}</td>
                                         <td class="min-w-28 py-3 pr-4 text-right">
                                             <span class="font-semibold tabular-nums" data-count="{{ $row['index'] }}">{{ number_format($row['index'], 0, ',', '.') }}</span>
                                             <span class="block text-xs text-ink-soft">{{ round(abs($row['index'] - 100)) === 0.0 ? 'gemiddeld' : round(abs($row['index'] - 100)).'% '.($row['index'] < 100 ? 'beter' : 'slechter') }}</span>
@@ -96,5 +92,5 @@
         @endforeach
     @endif
 
-    @include('partials.ranking-links', ['brands' => $brands, 'fuels' => $fuels, 'years' => $years])
+    @include('partials.ranking-links', ['brands' => $brands])
 </x-layouts.app>

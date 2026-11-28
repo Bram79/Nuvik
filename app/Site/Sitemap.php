@@ -128,16 +128,6 @@ class Sitemap
                 $urls[] = route('ranking', ['merk', $brand->slug]);
             }
         }
-        foreach ($this->rankings->fuels() as $slug => $fuel) {
-            if (count($this->rankings->scores(null, $fuel)) >= 5) {
-                $urls[] = route('ranking', ['brandstof', $slug]);
-            }
-        }
-        foreach ($this->rankings->years() as $year) {
-            if (count($this->rankings->scores(null, null, $year)) >= 5) {
-                $urls[] = route('ranking', ['bouwjaar', $year]);
-            }
-        }
         foreach ($this->comparisons->pairs() as $pair) {
             $urls[] = route('comparison', ComparisonService::slug(...$pair));
         }

@@ -14,31 +14,21 @@ class RankingController extends Controller
     {
         return view('pages.rankings', [
             'brands' => Brand::withStats()->orderBy('name')->get(),
-            'fuels' => $this->rankings->fuels(),
-            'years' => $this->rankings->years(),
         ]);
     }
 
-    /** /ranglijst/alles, /ranglijst/merk/audi, /ranglijst/brandstof/diesel, /ranglijst/bouwjaar/2015 */
+    /** /ranglijst/alles and /ranglijst/merk/audi. Rankings per fuel or build year no longer exist (docs/futureupdates.md). */
     public function show(string $scope, ?string $value = null)
     {
-        $brand = $fuel = $year = null;
+        $brand = null;
 
         match ($scope) {
             'alles' => abort_unless($value === null, 404),
             'merk' => $brand = Brand::where('slug', $value)->firstOrFail(),
-            'brandstof' => $fuel = $this->rankings->fuels()[$value] ?? abort(404),
-            'bouwjaar' => $year = in_array((int) $value, $this->rankings->years(), true) ? (int) $value : abort(404),
             default => abort(404),
         };
 
-        $rows = $this->rankings->scores($brand?->id, $fuel, $year);
-        $label = match (true) {
-            $brand !== null => $brand->name,
-            $fuel !== null => mb_strtolower($fuel),
-            $year !== null => "uit {$year}",
-            default => '',
-        };
+        $rows = $this->rankings->scores($brand?->id);
 
         return view('pages.ranking', [
             'rows' => $rows,
@@ -46,12 +36,8 @@ class RankingController extends Controller
             'worst' => array_reverse(array_slice($rows, -10)),
             'scope' => $scope,
             'brand' => $brand,
-            'fuel' => $fuel,
-            'year' => $year,
-            'label' => $label,
+            'label' => $brand?->name ?? '',
             'brands' => Brand::withStats()->orderBy('name')->get(),
-            'fuels' => $this->rankings->fuels(),
-            'years' => $this->rankings->years(),
             'url' => url()->current(),
         ]);
     }

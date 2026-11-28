@@ -27,7 +27,7 @@ Route::post('/apk-herinnering/bevestig/{token}', [ApkReminderController::class, 
 Route::get('/apk-herinnering/uitschrijven/{token}', [ApkReminderController::class, 'unsubscribe'])->middleware('signed')->name('apk.unsubscribe');
 Route::post('/apk-herinnering/uitschrijven/{token}', [ApkReminderController::class, 'unsubscribeStore'])->middleware('signed')->name('apk.unsubscribe.store');
 Route::get('/ranglijsten', [RankingController::class, 'index'])->name('rankings');
-Route::get('/ranglijst/{scope}/{value?}', [RankingController::class, 'show'])->where('scope', 'alles|merk|brandstof|bouwjaar')->name('ranking');
+Route::get('/ranglijst/{scope}/{value?}', [RankingController::class, 'show'])->where('scope', 'alles|merk')->name('ranking');
 Route::get('/vergelijk/{pair}', [ComparisonController::class, 'show'])->where('pair', '[a-z0-9-]+-vs-[a-z0-9-]+')->name('comparison');
 Route::get('/go/{partner}', [AffiliateController::class, 'go'])->where('partner', '[a-z_]+')->name('go');
 

@@ -5,7 +5,6 @@ namespace App\Site;
 use App\Models\Generation;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Rankings of generations by how many APK defects they have, compared fairly.
@@ -37,45 +36,16 @@ class RankingService
      * @return array<int, array{brand: string, brand_slug: string, model: string, model_slug: string, code: string, generation_slug: string, years: string, total: int, score: float, index: float}>
      *                                                                                                                                                                                               score: defects per 100 cars, index: compared with the average of the same build years (100 = average)
      */
-    public function scores(?int $brandId = null, ?string $fuel = null, ?int $year = null): array
+    public function scores(?int $brandId = null): array
     {
         $last = self::lastInspectedYear();
         $first = self::firstRankedYear();
 
-        return Cache::rememberForever("ranking:{$first}:{$last}:{$brandId}:{$fuel}:{$year}", fn () => $this->calculate($first, $last, $brandId, $fuel, $year));
+        return Cache::rememberForever("ranking:{$first}:{$last}:{$brandId}", fn () => $this->calculate($first, $last, $brandId));
     }
 
-    /** Fuels with enough cars for a ranking: [slug => name]. */
-    public function fuels(): array
+    private function calculate(int $first, int $last, ?int $brandId): array
     {
-        $last = self::lastInspectedYear();
-        $first = self::firstRankedYear();
-
-        return Cache::rememberForever("ranking:fuels:{$first}:{$last}", fn () => DB::table('vehicle_counts')
-            ->whereBetween('build_year', [$first, $last])
-            ->groupBy('fuel')->havingRaw('sum(total_vehicles) >= ?', [config('site.min_ranking_sample') * 4])
-            ->orderByDesc(DB::raw('sum(total_vehicles)'))->pluck('fuel')
-            ->mapWithKeys(fn ($fuel) => [Str::slug($fuel) => $fuel])->all());
-    }
-
-    /** Build years that have had an APK and have enough cars for a ranking, newest first. */
-    public function years(): array
-    {
-        $last = self::lastInspectedYear();
-        $first = self::firstRankedYear();
-
-        return Cache::rememberForever("ranking:years:{$first}:{$last}", fn () => DB::table('vehicle_counts')
-            ->whereBetween('build_year', [$first, $last])
-            ->groupBy('build_year')->havingRaw('sum(total_vehicles) >= ?', [config('site.min_ranking_sample') * 4])
-            ->orderByDesc('build_year')->pluck('build_year')->map(fn ($y) => (int) $y)->all());
-    }
-
-    private function calculate(int $first, int $last, ?int $brandId, ?string $fuel, ?int $year): array
-    {
-        if ($year !== null && ($year > $last || $year < $first)) {
-            return [];
-        }
-
         // what to expect from a car of this build year and fuel: the average of all cars of the site
         $allCars = DB::table('vehicle_counts')->whereBetween('build_year', [$first, $last])
             ->groupBy('build_year', 'fuel')->selectRaw('build_year, fuel, sum(total_vehicles) as cars')->get();
@@ -97,8 +67,6 @@ class RankingService
             ->join('car_models as m', 'm.id', '=', 'vc.car_model_id')
             ->whereBetween('vc.build_year', [$first, $last])
             ->when($brandId, fn ($q) => $q->where('m.brand_id', $brandId))
-            ->when($fuel, fn ($q) => $q->where('vc.fuel', $fuel))
-            ->when($year, fn ($q) => $q->where('vc.build_year', $year))
             ->groupBy('g.id', 'vc.build_year', 'vc.fuel')
             ->selectRaw('g.id as generation_id, vc.build_year, vc.fuel, sum(vc.total_vehicles) as cars')
             ->get();
@@ -108,8 +76,6 @@ class RankingService
             ->whereNotNull('ds.generation_id')
             ->whereBetween('ds.build_year', [$first, $last])
             ->when($brandId, fn ($q) => $q->where('m.brand_id', $brandId))
-            ->when($fuel, fn ($q) => $q->where('ds.fuel', $fuel))
-            ->when($year, fn ($q) => $q->where('ds.build_year', $year))
             ->groupBy('ds.generation_id', 'ds.build_year', 'ds.fuel')
             ->selectRaw('ds.generation_id, ds.build_year, ds.fuel, sum(ds.vehicles_with_defect) as defects')
             ->get()

@@ -3,7 +3,6 @@
 use App\Models\CarModel;
 use App\Models\Generation;
 use App\Site\ComparisonService;
-use App\Site\RankingService;
 use App\Site\Seo;
 use Database\Seeders\DemoStatsSeeder;
 use Database\Seeders\StarterModelsSeeder;
@@ -37,13 +36,12 @@ it('drops the site name from a long title before it cuts into the text', functio
 
 // --- ranking pages --------------------------------------------------------------------------------------------
 
-it('does not call a build year list "betrouwbaarst", because the data only holds APK defects', function () {
-    $year = RankingService::lastInspectedYear() - 3;
+it('does not call a ranking "betrouwbaarst", because the data only holds APK defects', function () {
+    foreach (['/ranglijst/alles', '/ranglijst/merk/audi'] as $url) {
+        $html = $this->get($url)->assertOk()->getContent();
 
-    $html = $this->get("/ranglijst/bouwjaar/{$year}")->assertOk()->getContent();
-
-    expect($html)->not->toContain('Betrouwbaarste')->not->toContain('betrouwbaarste');
-    expect($html)->toContain("Occasions uit {$year} met de minste APK-gebreken");
+        expect($html)->not->toContain('Betrouwbaarste')->not->toContain('betrouwbaarste');
+    }
 });
 
 it('says on every ranking what the score does not measure', function () {

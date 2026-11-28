@@ -49,15 +49,14 @@ it('knows which build years have had an APK', function () {
     expect(RankingService::lastInspectedYear())->toBe(2022);
 });
 
-it('leaves build years without APK out of the ranking years and the ranking page', function () {
+it('leaves build years without APK out of the ranking', function () {
+    $before = app(RankingService::class)->scores();
+
     DB::table('vehicle_counts')->insert(['car_model_id' => CarModel::where('slug', 'polo')->value('id'), 'build_year' => 2024, 'fuel' => 'Benzine', 'total_vehicles' => 50000]);
     Cache::flush();
 
-    $years = app(RankingService::class)->years();
-
-    expect($years)->not->toContain(2024)->not->toContain(2023)->toContain(2022);
-    $this->get('/ranglijst/bouwjaar/2024')->assertNotFound();
-    $this->get('/ranglijst/bouwjaar/2022')->assertOk();
+    // 50.000 new Polos without an APK change nothing in the ranking
+    expect(app(RankingService::class)->scores())->toBe($before);
 });
 
 it('does not rank a generation that only has cars that never had an APK', function () {
@@ -175,7 +174,5 @@ it('leaves very old cars out of the ranking, because only the best kept ones sur
     $rows = collect(app(RankingService::class)->scores());
     expect($rows->pluck('model'))->not->toContain('Classic');
     expect($rows->firstWhere('model', 'Ancient')['total'])->toBe(3000);   // only 2007 counts, 2000 is too old
-    expect(app(RankingService::class)->years())->not->toContain(2005)->not->toContain(1995);
-    $this->get('/ranglijst/bouwjaar/2005')->assertNotFound();
     $this->get('/ranglijst/alles')->assertSee('tot en met bouwjaar 2022', false)->assertSee('bouwjaar 2006', false);
 });

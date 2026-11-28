@@ -66,7 +66,7 @@
 
     <section class="mt-16 border-t border-brand-100 pt-12" aria-labelledby="ranglijsten">
         <h2 id="ranglijsten" class="reveal max-w-xl text-2xl font-semibold text-brand-900">Welke auto heeft de minste gebreken?</h2>
-        <p class="reveal mt-2 max-w-2xl text-ink-soft" style="--i: 1">Bekijk de ranglijsten met de beste en de slechtste generaties, per merk, brandstof en bouwjaar. Hoe lager de score, hoe minder gebreken bij de APK.</p>
+        <p class="reveal mt-2 max-w-2xl text-ink-soft" style="--i: 1">Bekijk de ranglijsten met de beste en de slechtste generaties, van alle auto's en per merk. Hoe lager de score, hoe minder gebreken bij de APK.</p>
         <p class="reveal mt-5 flex flex-wrap items-center gap-x-6 gap-y-3" style="--i: 2">
             <a href="{{ route('rankings') }}" class="btn">Naar de ranglijsten</a>
             <a href="{{ route('ranking', ['alles']) }}" class="inline-flex min-h-11 items-center font-medium text-brand-700 underline decoration-accent-400 decoration-2 underline-offset-4 hover:text-brand-900">Direct naar de top</a>
