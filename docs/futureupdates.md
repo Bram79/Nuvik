@@ -2,6 +2,8 @@
 
 Notitie van 17 november 2026. Dit is nog niet gebouwd: het is wat we samen hebben bedacht, zodat het later kan worden opgepakt. Elke keuze staat erbij als die van jou (besloten in het gesprek) of als mijn voorstel.
 
+**Gebouwd op 28 november 2026.** De ranglijst, het scorebalkje en de footer staan nu in de site. Afwijking: "Alle auto's" staat niet in de footer, omdat de site geen overzichtspagina van alle auto's heeft.
+
 ## 1. Waarom
 
 De site moet rustiger en menselijker aanvoelen en minder "gegenereerd". Drie dingen vallen nu op:
