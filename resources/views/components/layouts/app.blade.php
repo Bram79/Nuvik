@@ -37,15 +37,18 @@
 
     <header class="border-b border-brand-100 bg-white/85 backdrop-blur sm:sticky sm:top-0 sm:z-20">
         <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 px-4 py-1">
-            <a href="{{ route('home') }}" class="flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight text-brand-900">
-                @if ($logo = \App\Site\Brand::logoUrl())
-                    {{-- Decorative: the name next to it already says what this is. --}}
-                    <img src="{{ $logo }}" alt="" width="28" height="28" class="size-7 shrink-0">
-                @else
+            @if ($logo = \App\Site\Brand::logoUrl())
+                {{-- The round logo is the N of the name: "uvik" follows it. A screen reader hears the whole name from aria-label. --}}
+                <a href="{{ route('home') }}" class="flex min-h-11 items-center gap-2 text-xl font-semibold tracking-tight text-brand-900" aria-label="{{ config('site.name') }}">
+                    <img src="{{ $logo }}" alt="" width="32" height="32" class="size-8 shrink-0">
+                    <span class="-ml-1.5" aria-hidden="true">{{ mb_substr(config('site.name'), 1) }}</span>
+                </a>
+            @else
+                <a href="{{ route('home') }}" class="flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight text-brand-900">
                     <span class="inline-block size-2.5 rounded-full bg-accent-400" aria-hidden="true"></span>
-                @endif
-                {{ config('site.name') }}
-            </a>
+                    {{ config('site.name') }}
+                </a>
+            @endif
             <nav aria-label="Hoofdmenu" class="-mx-3 flex flex-wrap text-sm font-medium sm:mx-0">
                 <a href="{{ route('rankings') }}" class="nav-link">Ranglijsten</a>
                 <a href="{{ route('apk') }}" class="nav-link">APK-herinnering</a>
