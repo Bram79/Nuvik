@@ -9,6 +9,13 @@ return [
     'operator_kvk' => env('OPERATOR_KVK'),
     'contact_email' => env('CONTACT_EMAIL'),
 
+    // Social media in the footer: plain links (no scripts, no cookies). Leave one empty and its icon is not shown.
+    'socials' => [
+        'instagram' => env('SOCIAL_INSTAGRAM'),
+        'tiktok' => env('SOCIAL_TIKTOK'),
+        'facebook' => env('SOCIAL_FACEBOOK'),
+    ],
+
     /*
      * Optional: let Claude write a draft of the buying advice from our own statistics (php artisan advice:draft).
      * Off by default. A draft never goes live before a person approves it in the admin.

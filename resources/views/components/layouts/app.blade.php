@@ -64,16 +64,6 @@
 
     <x-consent-banner />
 
-    <footer class="mt-16 border-t border-white/10 bg-brand-900 text-brand-100">
-        <div class="mx-auto max-w-5xl space-y-2 px-4 py-8 text-sm">
-            <p class="flex flex-wrap items-center justify-between gap-x-4 font-semibold text-white">{{ config('site.name') }} <span class="flex flex-wrap gap-x-4"><a href="{{ route('privacy') }}" class="inline-flex min-h-11 items-center font-medium text-white underline underline-offset-2 hover:text-brand-100">Privacy</a>@if (config('site.ads.enabled') || config('site.consent_banner'))<button type="button" data-consent-open class="inline-flex min-h-11 items-center font-medium text-white underline underline-offset-2 hover:text-brand-100">Cookie-instellingen</button>@endif</span></p>
-            <nav aria-label="Voetmenu" class="flex flex-wrap gap-x-4">
-                <a href="{{ route('rankings') }}" class="inline-flex min-h-11 items-center text-brand-100 underline underline-offset-2 hover:text-white">Ranglijsten</a>
-                <a href="{{ route('apk') }}" class="inline-flex min-h-11 items-center text-brand-100 underline underline-offset-2 hover:text-white">APK-herinnering</a>
-            </nav>
-            <p>Bron: RDW open data (CC-0). {{ config('site.name') }} is een onafhankelijke website en is niet gelieerd aan de overheid of de RDW.</p>
-            <p>De cijfers zijn een indicatie: ze zijn gebaseerd op geregistreerde voertuigen en geconstateerde APK-gebreken en zeggen niets over een individuele auto. Laat een auto altijd zelf keuren voordat je koopt.</p>
-        </div>
-    </footer>
+    <x-site-footer />
 </body>
 </html>

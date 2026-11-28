@@ -189,6 +189,19 @@ class StatsService
             ->sortBy(fn ($m) => $ids->search($m->id))->values();
     }
 
+    /**
+     * The most popular models for the footer, as plain arrays (no Eloquent models in the cache).
+     * The footer is on every page, so after the first visit this costs no query at all.
+     *
+     * @return array<int, array{name: string, brand: string, model: string}>
+     */
+    public function footerModels(int $limit = 5): array
+    {
+        return Cache::rememberForever("stats:footer-models:{$limit}", fn () => $this->popularModels($limit)
+            ->map(fn (CarModel $m) => ['name' => $m->brand->name.' '.$m->name, 'brand' => $m->brand->slug, 'model' => $m->slug])
+            ->all());
+    }
+
     /** Generations of a model that have statistics. */
     public function generationsWithData(CarModel $model): Collection
     {
