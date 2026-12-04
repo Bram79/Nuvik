@@ -34,8 +34,9 @@
         <x-plate-cta :brand="$model->brand->name" :model="$model->name" :year="\App\Site\PlateVisit::year() ?? ''" position="kenteken-resultaat-generatie" />
     @endif
 
-    <div class="mt-8 grid gap-8 lg:grid-cols-3">
-        <div class="lg:col-span-2">
+    {{-- The table gets all the room; the column with partner blocks only takes space when there is something in it --}}
+    <div class="mt-8 flex flex-col gap-8 lg:flex-row">
+        <div class="min-w-0 flex-1">
             <h2 class="mb-3 text-xl font-semibold">Top {{ config('site.top_defects') }} APK-gebreken</h2>
             <livewire:generation-stats :generation-id="$generation->id" />
 
@@ -49,7 +50,7 @@
             @endif
         </div>
 
-        <div class="space-y-4">
+        <div class="space-y-4 lg:w-64 lg:shrink-0 [&:not(:has(*))]:hidden">
             @unless (\App\Site\PlateVisit::forModel($model->id))
                 <x-affiliate-block type="vehicle_report" :brand="$model->brand->name" :model="$model->name" position="generatiepagina-rapport" />
             @endunless

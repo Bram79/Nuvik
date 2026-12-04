@@ -21,7 +21,7 @@
                     <th role="columnheader" scope="col" class="py-2 pr-2">#</th>
                     <th role="columnheader" scope="col" class="py-2 pr-4">Gebrek</th>
                     <th role="columnheader" scope="col" class="py-2 pr-2 sm:pr-4">Aandeel</th>
-                    <th role="columnheader" scope="col" class="py-2 text-right">Gemiddeld voor andere auto's</th>
+                    <th role="columnheader" scope="col" class="py-2 text-right sm:min-w-44">Gemiddeld voor andere auto's</th>
                 </tr>
             </thead>
             <tbody role="rowgroup" class="max-sm:block">
@@ -69,7 +69,7 @@
                             @if ($defect->average !== null)
                                 {{-- The average, turned into a number of cars for a group as big as this one --}}
                                 @php $expected = (int) round($defect->average / 100 * $result['total']); @endphp
-                                <span class="sm:hidden">Gemiddeld voor andere auto's: </span><span class="text-brand-900">{{ $expected < 1 ? 'minder dan 1 auto' : 'ongeveer '.number_format($expected, 0, ',', '.')." auto's" }}</span>
+                                <span class="sm:hidden">Gemiddeld voor andere auto's: </span><span class="text-brand-900 sm:whitespace-nowrap">{{ $expected < 1 ? 'minder dan 1 auto' : 'ongeveer '.number_format($expected, 0, ',', '.')." auto's" }}</span>
                                 <span class="block text-xs max-sm:inline">({{ number_format($defect->average, 1, ',', '.') }}%)</span>
                             @else
                                 –

@@ -61,3 +61,7 @@ it('has its own drawing for every group it can pick', function () {
         expect($drawings)->toContain("@case('{$group}')");
     }
 });
+
+it('keeps the number of the average on one line on a wide screen', function () {
+    expect(renderCountTable())->toMatch('/<span class="text-brand-900 sm:whitespace-nowrap">ongeveer 648 auto/');
+});

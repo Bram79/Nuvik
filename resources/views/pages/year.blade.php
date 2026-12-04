@@ -45,8 +45,9 @@
         <x-plate-cta :brand="$model->brand->name" :model="$model->name" :year="\App\Site\PlateVisit::year() ?? $year" />
     @endif
 
-    <div class="mt-8 grid gap-8 lg:grid-cols-3">
-        <div class="lg:col-span-2">
+    {{-- The table gets all the room; the column with partner blocks only takes space when there is something in it --}}
+    <div class="mt-8 flex flex-col gap-8 lg:flex-row">
+        <div class="min-w-0 flex-1">
             @if ($year <= \App\Site\RankingService::lastInspectedYear())
                 <h2 class="mb-3 text-xl font-semibold">Top {{ config('site.top_defects') }} APK-gebreken bij bouwjaar {{ $year }}</h2>
                 @include('partials.defect-table', ['result' => $result, 'brandName' => $model->brand->name, 'modelName' => $model->name, 'yearLabel' => (string) $year])
@@ -56,7 +57,7 @@
 
             <p class="mt-6"><a href="{{ $genUrl }}" class="text-brand-700 underline underline-offset-2 hover:text-brand-900">Alle bouwjaren van de {{ $name }}</a></p>
         </div>
-        <div class="space-y-4">
+        <div class="space-y-4 lg:w-64 lg:shrink-0 [&:not(:has(*))]:hidden">
             {{-- after a plate search the report is already shown above, so not a second time --}}
             @unless (\App\Site\PlateVisit::forModel($model->id))
                 <x-affiliate-block type="vehicle_report" :brand="$model->brand->name" :model="$model->name" :year="$year" position="zijbalk" />
