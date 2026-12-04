@@ -249,3 +249,42 @@ it('shows cut-off or noted RDW type codes clean and trusts them less', function 
     expect($proposals->keys()->all())->toBe(['P', 'XA5']);
     expect($proposals['P']['confidence'])->toBeLessThan($proposals['XA5']['confidence']);
 });
+
+// a second run of generations:propose used to add the approved proposals again; applying then failed on a duplicate slug
+
+it('does not propose again what a person already approved or rejected', function () {
+    poloTypes($this->polo);
+
+    $this->artisan('generations:propose --model=polo --no-wikidata')->assertSuccessful();
+    $count = GenerationProposal::count();
+    GenerationProposal::orderBy('year_from')->first()->update(['status' => GenerationProposal::REJECTED]);
+    GenerationProposal::where('status', GenerationProposal::PENDING)->update(['status' => GenerationProposal::APPROVED]);
+
+    $this->artisan('generations:propose --model=polo --no-wikidata')->assertSuccessful();
+
+    expect(GenerationProposal::count())->toBe($count);
+});
+
+it('applies proposals that are in the list more than once as one generation each', function () {
+    foreach (range(1, 3) as $i) {
+        foreach ([['B7', 2010, 2013], ['B8', 2014, 2023]] as [$code, $from, $to]) {
+            GenerationProposal::create(['car_model_id' => $this->polo->id, 'code' => $code, 'year_from' => $from, 'year_to' => $to,
+                'confidence' => 70, 'source' => 'rdw', 'vehicles' => 100, 'status' => GenerationProposal::APPROVED]);
+        }
+    }
+
+    expect(GenerationProposal::applyFor($this->polo))->toBeNull();
+
+    expect($this->polo->generations()->pluck('slug')->all())->toBe(['b7', 'b8']);
+});
+
+it('gives generations with the same name and start year their own address', function () {
+    foreach ([2016, 2018, 2020] as $to) {
+        GenerationProposal::create(['car_model_id' => $this->polo->id, 'code' => 'B8', 'year_from' => 2014, 'year_to' => $to,
+            'confidence' => 70, 'source' => 'rdw', 'vehicles' => 100, 'status' => GenerationProposal::APPROVED]);
+    }
+
+    expect(GenerationProposal::applyFor($this->polo))->toBeNull();
+
+    expect($this->polo->generations()->pluck('slug')->unique())->toHaveCount(3);
+});

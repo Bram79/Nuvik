@@ -23,6 +23,17 @@ class GenerationProposal extends Model
         return $this->belongsTo(CarModel::class);
     }
 
+    /** Two proposals with the same name and years are the same proposal. */
+    public static function keyOf(string $code, int $from, ?int $to): string
+    {
+        return "{$code}|{$from}|{$to}";
+    }
+
+    public function key(): string
+    {
+        return self::keyOf($this->code, (int) $this->year_from, $this->year_to === null ? null : (int) $this->year_to);
+    }
+
     /**
      * Replace the generations of a model by its approved proposals.
      * Not done while proposals are still pending, or when a generation already has a buying advice (that text would be lost).
@@ -31,7 +42,8 @@ class GenerationProposal extends Model
      */
     public static function applyFor(CarModel $model): ?string
     {
-        $proposals = static::where('car_model_id', $model->id)->whereIn('status', [self::PENDING, self::APPROVED])->orderBy('year_from')->get();
+        $proposals = static::where('car_model_id', $model->id)->whereIn('status', [self::PENDING, self::APPROVED])->orderBy('year_from')->orderBy('id')->get()
+            ->unique(fn (self $p) => $p->key());   // the same proposal twice is one generation
 
         if ($proposals->where('status', self::PENDING)->isNotEmpty()) {
             return 'Er staan nog voorstellen open voor dit model.';
@@ -47,9 +59,10 @@ class GenerationProposal extends Model
             $model->generations()->delete();
 
             foreach ($proposals as $proposal) {
-                $slug = Str::slug($proposal->code);
-                if ($model->generations()->where('slug', $slug)->exists()) {
-                    $slug .= '-'.$proposal->year_from;
+                // "b8", then "b8-2014", then "b8-2014-2": every generation of a model needs its own address
+                $slug = $base = Str::slug($proposal->code);
+                for ($n = 1; $model->generations()->where('slug', $slug)->exists(); $n++) {
+                    $slug = $base.'-'.$proposal->year_from.($n > 1 ? "-{$n}" : '');
                 }
 
                 $model->generations()->create([

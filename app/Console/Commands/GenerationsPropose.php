@@ -58,7 +58,14 @@ class GenerationsPropose extends Command
                 continue;
             }
 
+            // what a person already approved or rejected is not proposed a second time
+            $decided = GenerationProposal::where('car_model_id', $model->id)->get()->map->key()->all();
+
             foreach ($proposals as $proposal) {
+                if (in_array(GenerationProposal::keyOf($proposal['code'], $proposal['year_from'], $proposal['year_to'] ?? null), $decided, true)) {
+                    continue;
+                }
+
                 GenerationProposal::create($proposal + [
                     'car_model_id' => $model->id,
                     'status' => $auto !== null && $proposal['confidence'] >= $auto ? GenerationProposal::APPROVED : GenerationProposal::PENDING,
