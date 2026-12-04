@@ -27,7 +27,10 @@
     ]" />
 
     <h1 class="text-3xl sm:text-4xl">{{ $name }} ({{ $range }}): zwakke punten en APK-problemen</h1>
-    <x-model-photo :model="$model" class="sm:max-w-md" />
+    {{-- Only for someone who searched a plate of this model: while browsing the generations one picture per model would often show another car --}}
+    @if (\App\Site\PlateVisit::forModel($model->id))
+        <x-model-photo :model="$model" class="sm:max-w-md" />
+    @endif
 
     @if (\App\Site\PlateVisit::forModel($model->id))
         <x-plate-price />

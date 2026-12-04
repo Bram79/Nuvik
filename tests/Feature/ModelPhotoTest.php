@@ -56,7 +56,7 @@ it('skips a picture that is not free to use, or without a maker to name', functi
     expect(ModelPhoto::count())->toBe(0);
 })->with([['CC BY-NC 4.0', 'Jan'], ['CC BY-ND 2.0', 'Jan'], ['All rights reserved', 'Jan'], ['CC BY 4.0', '']]);
 
-it('shows only an approved picture, with the credit, on the model and generation page', function () {
+it('shows only an approved picture, with the credit, on the model page', function () {
     $photo = ModelPhoto::create([
         'car_model_id' => $this->a4->id, 'path' => 'cars/a4.jpg', 'width' => 960, 'height' => 540, 'author' => 'Jan Jansen',
         'license' => 'CC BY-SA 4.0', 'license_url' => 'https://creativecommons.org/licenses/by-sa/4.0', 'source_url' => 'https://commons.wikimedia.org/wiki/File:Audi_A4.jpg',
@@ -66,9 +66,22 @@ it('shows only an approved picture, with the credit, on the model and generation
 
     $photo->update(['approved' => true]);
 
-    foreach (['/audi/a4', '/audi/a4/b8'] as $url) {
-        $this->get($url)->assertOk()->assertSee('storage/cars/a4.jpg', false)->assertSee('Jan Jansen')->assertSee('CC BY-SA 4.0')->assertSee('Wikimedia Commons');
-    }
+    $this->get('/audi/a4')->assertOk()->assertSee('storage/cars/a4.jpg', false)->assertSee('Jan Jansen')->assertSee('CC BY-SA 4.0')->assertSee('Wikimedia Commons');
+});
+
+it('shows the picture on the generation and year pages only after a plate search for that model', function () {
+    ModelPhoto::create([
+        'car_model_id' => $this->a4->id, 'path' => 'cars/a4.jpg', 'width' => 960, 'height' => 540, 'author' => 'Jan Jansen',
+        'license' => 'CC BY-SA 4.0', 'source_url' => 'https://commons.wikimedia.org/wiki/File:Audi_A4.jpg', 'approved' => true,
+    ]);
+
+    // someone who just browses sees no picture there
+    $this->get('/audi/a4/b8')->assertOk()->assertDontSee('cars/a4.jpg', false);
+    $this->get('/audi/a4/b8/2010')->assertOk()->assertDontSee('cars/a4.jpg', false);
+
+    rdwHasAudi(2010);
+    $this->followingRedirects()->post('/kenteken', ['kenteken' => 'AB-123-C'])->assertOk()->assertSee('cars/a4.jpg', false)->assertSee('Jan Jansen');
+    $this->get('/audi/a4/b8')->assertOk()->assertSee('cars/a4.jpg', false);
 });
 
 it('removes the file when the picture is removed', function () {

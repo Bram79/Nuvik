@@ -41,6 +41,7 @@
     @endif
 
     @if (\App\Site\PlateVisit::forModel($model->id))
+        <x-model-photo :model="$model" class="sm:max-w-md" />
         <x-plate-price />
         <x-plate-cta :brand="$model->brand->name" :model="$model->name" :year="\App\Site\PlateVisit::year() ?? $year" />
     @endif
