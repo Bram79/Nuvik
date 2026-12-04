@@ -32,7 +32,7 @@ it('explains the columns under the table, with an example number taken from the 
  */
 function renderDefectTable(): string
 {
-    $row = fn (string $description, float $percentage, ?float $average) => (object) compact('description', 'percentage', 'average');
+    $row = fn (string $description, float $percentage, ?float $average) => (object) ['description' => $description, 'percentage' => $percentage, 'average' => $average, 'vehicles' => (int) ($percentage * 10)];
 
     return view('partials.defect-table', ['result' => [
         'enough_data' => true,
