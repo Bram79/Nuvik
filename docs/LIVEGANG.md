@@ -31,6 +31,7 @@ composer install --no-dev --optimize-autoloader
 npm ci && npm run build
 php artisan key:generate
 php artisan migrate --force
+php artisan storage:link                             # nodig voor de autofoto's
 php artisan db:seed --class=StarterModelsSeeder      # de startmerken en -modellen
 php artisan make:filament-user                       # jouw beheeraccount
 php artisan optimize
@@ -68,6 +69,7 @@ php artisan rdw:update                    # importeert alles en berekent de cijf
 php artisan rdw:discover                  # maakt modellen aan
 php artisan rdw:types                     # typecodes en nieuwprijzen
 php artisan generations:propose           # voorstellen voor generaties
+php artisan photos:fetch --limit=50       # vrije autofoto's; keur ze goed in /admin
 ```
 Open dan **/admin**, bekijk de *Generatievoorstellen* en keur ze goed, pas ze toe en draai `php artisan rdw:calculate`. Daarna heb je een volledige site. Het is verstandig om de eerste import op de livegang-server te doen, voordat je de site bekend maakt.
 

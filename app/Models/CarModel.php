@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CarModel extends Model
 {
@@ -28,6 +29,11 @@ class CarModel extends Model
     public function generations(): HasMany
     {
         return $this->hasMany(Generation::class)->orderBy('year_from');
+    }
+
+    public function photo(): HasOne
+    {
+        return $this->hasOne(ModelPhoto::class);
     }
 
     public function aliases(): HasMany

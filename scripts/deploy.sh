@@ -17,6 +17,8 @@ npm ci
 npm run build
 
 php artisan migrate --force
+# de autofoto's staan in storage/app/public en worden via public/storage getoond
+[ -L public/storage ] || php artisan storage:link
 php artisan filament:upgrade
 
 # snelle versies van de configuratie, routes en views

@@ -9,6 +9,12 @@ return [
     'operator_kvk' => env('OPERATOR_KVK'),
     'contact_email' => env('CONTACT_EMAIL'),
 
+    // Pictures of cars from Wikimedia Commons (php artisan photos:fetch)
+    'photos' => [
+        'width' => 960,                  // we ask Commons for a scaled down copy of this width
+        'max_bytes' => 2 * 1024 * 1024,  // larger files are skipped
+    ],
+
     // Social media in the footer: plain links (no scripts, no cookies). Leave one empty and its icon is not shown.
     'socials' => [
         'instagram' => env('SOCIAL_INSTAGRAM'),

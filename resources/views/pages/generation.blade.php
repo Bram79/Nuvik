@@ -27,6 +27,7 @@
     ]" />
 
     <h1 class="text-3xl sm:text-4xl">{{ $name }} ({{ $range }}): zwakke punten en APK-problemen</h1>
+    <x-model-photo :model="$model" class="sm:max-w-md" />
 
     @if (\App\Site\PlateVisit::forModel($model->id))
         <x-plate-price />

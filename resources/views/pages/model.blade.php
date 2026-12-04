@@ -17,6 +17,7 @@
     <x-breadcrumbs :items="[['Home', route('home')], [$model->brand->name, route('brand', $model->brand)], [$model->name, route('model', [$model->brand, $model->slug])]]" />
 
     <h1 class="text-3xl sm:text-4xl">{{ $name }}: generaties</h1>
+    <x-model-photo :model="$model" />
     @unless ($generations->isEmpty())
         <p class="mt-3 max-w-2xl text-ink-soft">{{ $generations->count() === 1 ? 'Er is 1 generatie' : 'Er zijn '.$generations->count().' generaties' }} van de {{ $name }} met cijfers. Kies de generatie die je overweegt voor de top-gebreken, een koopchecklist en het verschil per bouwjaar.</p>
     @endunless

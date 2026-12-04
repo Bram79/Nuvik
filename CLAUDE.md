@@ -27,6 +27,7 @@ Draai alles met `php artisan ...` vanuit de projectroot. De database draait in D
 - `generations:propose [--model=slug] [--dry-run]` – voorstellen voor generaties; goedkeuren in admin of `generations:apply`.
 - `rdw:calculate [--now]` – statistieken herberekenen en cache legen. Altijd nodig na nieuwe generaties.
 - `rdw:unmatched` – RDW-modelnamen zonder model (om aliassen aan te vullen).
+- `photos:fetch [--limit=20] [--model=id]` – vrije autofoto's van Wikimedia Commons; pas zichtbaar na goedkeuren in de admin (`storage:link` nodig).
 
 ### Overig
 - `advice:draft` – optionele AI-concepten voor koopadvies (uit; `AI_ADVICE_ENABLED`).
