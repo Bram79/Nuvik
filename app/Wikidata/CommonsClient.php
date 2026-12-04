@@ -38,14 +38,14 @@ class CommonsClient
             return null;
         }
 
-        $url = $info['thumburl'] ?? '';
+        $url = strtok((string) ($info['thumburl'] ?? ''), '?') ?: '';   // without the tracking parameters Commons adds
         $extension = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$info['mime'] ?? ''] ?? null;
         $license = $this->plain($info['extmetadata']['LicenseShortName']['value'] ?? '');
         $author = $this->plain($info['extmetadata']['Artist']['value'] ?? '');
         $needsAuthor = ! preg_match('/^(cc0|public domain)/i', $license);
         $licenseUrl = $info['extmetadata']['LicenseUrl']['value'] ?? '';
 
-        if ($extension === null || ! str_starts_with($url, 'https://upload.wikimedia.org/') || ! self::isFree($license) || ($needsAuthor && $author === '')) {
+        if ($extension === null || ! preg_match('#^https://(upload|thumb)\.wikimedia\.org/#', $url) || ! self::isFree($license) || ($needsAuthor && $author === '')) {
             return null;
         }
 

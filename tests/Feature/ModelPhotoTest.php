@@ -20,16 +20,17 @@ beforeEach(function () {
 });
 
 /** Wikidata says the A4 has a picture; Commons tells who made it and under which licence. */
-function fakeCommons(string $license = 'CC BY-SA 4.0', string $artist = '<a href="//example.org">Jan Jansen</a>'): void
+function fakeCommons(string $license = 'CC BY-SA 4.0', string $artist = '<a href="//example.org">Jan Jansen</a>', string $thumb = 'https://upload.wikimedia.org/thumb/Audi_A4.jpg/960px-Audi_A4.jpg'): void
 {
     Http::fake([
         'www.wikidata.org/*' => Http::response(['claims' => ['P18' => [['mainsnak' => ['datavalue' => ['value' => 'Audi A4.jpg']]]]]]),
         'commons.wikimedia.org/*' => Http::response(['query' => ['pages' => [['imageinfo' => [[
-            'thumburl' => 'https://upload.wikimedia.org/thumb/Audi_A4.jpg/960px-Audi_A4.jpg', 'thumbwidth' => 960, 'thumbheight' => 540,
+            'thumburl' => $thumb, 'thumbwidth' => 960, 'thumbheight' => 540,
             'mime' => 'image/jpeg', 'descriptionurl' => 'https://commons.wikimedia.org/wiki/File:Audi_A4.jpg',
             'extmetadata' => ['LicenseShortName' => ['value' => $license], 'Artist' => ['value' => $artist], 'LicenseUrl' => ['value' => 'https://creativecommons.org/licenses/by-sa/4.0']],
         ]]]]]]),
         'upload.wikimedia.org/*' => Http::response('jpeg-bytes', 200, ['Content-Type' => 'image/jpeg']),
+        'thumb.wikimedia.org/*' => Http::response('jpeg-bytes', 200, ['Content-Type' => 'image/jpeg']),
     ]);
 }
 
@@ -85,4 +86,19 @@ it('has a page in the admin to approve pictures', function () {
     $user = User::factory()->create(['email' => 'baas@example.nl']);
 
     $this->actingAs($user)->get('/admin/model-photos')->assertOk()->assertSee('Autofoto');
+});
+
+it('accepts the thumbnail address Commons really gives, on thumb.wikimedia.org, without its tracking parameters', function () {
+    fakeCommons(thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Audi.jpg/960px-Audi.jpg?utm_source=commons.wikimedia.org');
+    $this->artisan('photos:fetch', ['--model' => $this->a4->id])->assertSuccessful();
+
+    expect(ModelPhoto::count())->toBe(1);
+    Http::assertSent(fn ($request) => $request->url() === 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Audi.jpg/960px-Audi.jpg');
+});
+
+it('does not fetch a thumbnail from any other host', function () {
+    fakeCommons(thumb: 'https://thumb.wikimedia.org.example.com/Audi.jpg');
+    $this->artisan('photos:fetch', ['--model' => $this->a4->id])->assertSuccessful();
+
+    expect(ModelPhoto::count())->toBe(0);
 });
